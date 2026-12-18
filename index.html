@@ -1,39 +1,52 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><title>Binance Crypto Scanner</title>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><title>Indodax Crypto Scanner</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#142135;--line:#26364d;--muted:#9aabc0;--text:#edf4ff;--blue:#62a8ff;--green:#35c995;--red:#ff7185}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1c3454,transparent 45%),var(--bg);color:var(--text);font:15px system-ui,sans-serif}.wrap{max-width:1100px;margin:auto;padding:22px 14px 45px}.top,.brand,.stats,.toolbar,.head{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.brand{justify-content:flex-start}.logo{background:linear-gradient(135deg,#4d9cff,#7b6cff);border-radius:13px;width:42px;height:42px;display:grid;place-items:center;font-size:21px;font-weight:900}.eyebrow{font-size:11px;letter-spacing:1.8px;color:var(--blue);font-weight:800}.brand h1{font-size:21px;margin:2px 0}button,input,select{font:inherit}button{border:1px solid var(--line);border-radius:10px;padding:11px 15px;background:#1b2a40;color:var(--text)}button.primary{background:var(--blue);color:#071426;font-weight:800}.hero{margin:28px 0 20px}.hero h2{font-size:clamp(26px,5vw,38px);margin:0 0 8px}.muted,.status{color:var(--muted)}.hero p{line-height:1.6;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0}.stat,.panel,.toolbar{background:rgba(20,33,53,.94);border:1px solid var(--line);border-radius:15px}.stat{padding:14px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:21px;margin-top:4px}.toolbar{padding:13px;margin-bottom:14px;display:flex}.search{flex:1;min-width:180px}input,select{background:#0c1626;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px}.panel{overflow:hidden;margin-bottom:15px}.head{padding:15px 17px;border-bottom:1px solid var(--line)}.head h3{margin:0;font-size:16px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{padding:13px 15px;text-align:right;border-bottom:1px solid #203047;white-space:nowrap}th{font-size:12px;color:var(--muted)}th:first-child,td:first-child{text-align:left}.positive{color:var(--green)}.negative{color:var(--red)}.empty{text-align:center;color:var(--muted);padding:28px}.foot{font-size:12px;color:var(--muted);line-height:1.6}@media(max-width:560px){.wrap{padding:18px 12px}.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:18px}.brand h1{font-size:18px}}
 </style></head><body><main class="wrap">
-<header class="top"><div class="brand"><div class="logo">B</div><div><div class="eyebrow">BINANCE MARKET DATA</div><h1>Crypto Market Scanner</h1></div></div><button class="primary" id="refresh">↻ Perbarui data</button></header>
-<section class="hero"><h2>Pantau pasar Binance dalam satu layar.</h2><p>Harga live, perubahan 24 jam, volume perdagangan, dan daftar pair USDT dari Binance Spot.</p></section>
-<section class="stats"><div class="stat"><small>Pair USDT dimuat</small><strong id="count">—</strong></div><div class="stat"><small>Naik 24 jam</small><strong id="up">—</strong></div><div class="stat"><small>Turun 24 jam</small><strong id="down">—</strong></div></section>
-<section class="toolbar"><input class="search" id="search" placeholder="Cari pair, misalnya BTCUSDT…"><select id="sort"><option value="volume">Volume terbesar</option><option value="change">Kenaikan 24 jam</option><option value="losers">Penurunan 24 jam</option><option value="price">Harga terbesar</option></select><select id="direction"><option value="desc">Terbesar → terkecil</option><option value="asc">Terkecil → terbesar</option></select></section>
-<section class="panel"><div class="head"><h3>Binance Spot · Live</h3><span class="status" id="liveStatus">Menghubungkan…</span></div><div class="scroll"><table><thead><tr><th>Pair</th><th>Harga USDT</th><th>Perubahan 24 jam</th><th>Volume quote 24 jam</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">Mengambil data Binance…</td></tr></tbody></table></div></section>
-<section class="panel"><div class="head"><h3>Volume Activity Scanner</h3><span class="status" id="volumeStatus">Menunggu data…</span></div><p style="padding:0 16px;color:var(--muted);font-size:13px;line-height:1.5">15 pair USDT dengan volume quote 24 jam terbesar. Ini menunjukkan aktivitas perdagangan, bukan bukti akumulasi atau sinyal transaksi.</p><div class="scroll"><table><thead><tr><th>#</th><th>Pair</th><th>Volume quote 24 jam</th><th>Perubahan 24 jam</th></tr></thead><tbody id="volumeRows"><tr><td colspan="4" class="empty">Menunggu data…</td></tr></tbody></table></div></section>
-<p class="foot">Sumber: Binance public market data. Snapshot awal diambil melalui REST API publik; pembaruan harga dan statistik 24 jam diterima melalui WebSocket. Hanya pair Spot USDT yang ditampilkan. Koneksi dapat gagal jika jaringan atau wilayah memblokir endpoint Binance.</p>
+<header class="top"><div class="brand"><div class="logo">B</div><div><div class="eyebrow">INDODAX MARKET DATA</div><h1>Crypto Market Scanner</h1></div></div><button class="primary" id="refresh">↻ Perbarui data</button></header>
+<section class="hero"><h2>Pantau pasar Indodax dalam satu layar.</h2><p>Harga live, perubahan 24 jam, volume perdagangan, dan daftar pair IDR dari Indodax Spot.</p></section>
+<section class="stats"><div class="stat"><small>Pair IDR dimuat</small><strong id="count">—</strong></div><div class="stat"><small>Naik 24 jam</small><strong id="up">—</strong></div><div class="stat"><small>Turun 24 jam</small><strong id="down">—</strong></div></section>
+<section class="toolbar"><input class="search" id="search" placeholder="Cari pair, misalnya BTCIDR…"><select id="sort"><option value="volume">Volume terbesar</option><option value="change">Kenaikan 24 jam</option><option value="losers">Penurunan 24 jam</option><option value="price">Harga terbesar</option></select><select id="direction"><option value="desc">Terbesar → terkecil</option><option value="asc">Terkecil → terbesar</option></select></section>
+<section class="panel"><div class="head"><h3>Indodax Spot · Live</h3><span class="status" id="liveStatus">Menghubungkan…</span></div><div class="scroll"><table><thead><tr><th>Pair</th><th>Harga IDR</th><th>Perubahan 24 jam</th><th>Volume quote 24 jam</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">Mengambil data Indodax…</td></tr></tbody></table></div></section>
+<section class="panel"><div class="head"><h3>Volume Activity Scanner</h3><span class="status" id="volumeStatus">Menunggu data…</span></div><p style="padding:0 16px;color:var(--muted);font-size:13px;line-height:1.5">15 pair IDR dengan volume quote 24 jam terbesar. Ini menunjukkan aktivitas perdagangan, bukan bukti akumulasi atau sinyal transaksi.</p><div class="scroll"><table><thead><tr><th>#</th><th>Pair</th><th>Volume quote 24 jam</th><th>Perubahan 24 jam</th></tr></thead><tbody id="volumeRows"><tr><td colspan="4" class="empty">Menunggu data…</td></tr></tbody></table></div></section>
+<p class="foot">Sumber: Indodax public market data. Snapshot awal diambil melalui REST API publik; pembaruan harga dan statistik 24 jam diterima melalui WebSocket. Hanya pair Spot IDR yang ditampilkan. Koneksi dapat gagal jika jaringan atau wilayah memblokir endpoint Indodax.</p>
 </main><script>
-const APIS=['https://api.binance.com/api/v3/ticker/24hr','https://data-api.binance.vision/api/v3/ticker/24hr'];
-const STREAMS=['wss://stream.binance.com:9443/ws/!ticker@arr','wss://data-stream.binance.vision/ws/!ticker@arr'];
+const APIS=['https://api.Indodax.com/api/v3/ticker/24hr','https://data-api.Indodax.vision/api/v3/ticker/24hr'];
+const STREAMS=['wss://stream.Indodax.com:9443/ws/!ticker@arr','wss://data-stream.Indodax.vision/ws/!ticker@arr'];
 let pairs=new Map(),socket=null,streamIndex=0,watchdog=null,retryTimer=null;
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:8});
 const compact=n=>Number(n).toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function updateTicker(x){if(!x.s||!x.s.endsWith('USDT'))return;pairs.set(x.s,{symbol:x.s,price:Number(x.c),change:Number(x.P),volume:Number(x.q)});}
-async function load(){
- $('liveStatus').textContent='Mengambil data publik Binance…';
- let lastError='';
- for(const url of APIS){
-  try{
-   const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
-   const data=await r.json();if(!Array.isArray(data))throw new Error('Format data tidak sesuai');
-   data.forEach(updateTicker);render();
-   $('liveStatus').textContent='Snapshot REST berhasil · '+pairs.size+' pair USDT';
-   return;
-  }catch(e){lastError=e.message;}
+function updateSummary(data){
+ const tickers=data.tickers||{},prices=data.prices_24h||{};
+ pairs.clear();
+ for(const [id,t] of Object.entries(tickers)){
+  const symbol=id.replace('_','').toUpperCase();
+  if(!symbol.endsWith('IDR'))continue;
+  const old=Number(prices[id.replace('_','')]);
+  const last=Number(t.last),change=old>0?((last-old)/old)*100:0;
+  pairs.set(symbol,{symbol,price:last,change,volume:Number(t.vol_idr||0),high:Number(t.high||0),low:Number(t.low||0),buy:Number(t.buy||0),sell:Number(t.sell||0)});
  }
- $('liveStatus').textContent='REST tidak dapat diakses ('+lastError+'). Mencoba WebSocket…';
- render();
+}
+async function load(){
+ $('liveStatus').textContent='Mengambil data publik Indodax…';
+ try{
+  const r=await fetch(API+'?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const data=await r.json();
+  if(!data.tickers)throw new Error('Format data tidak sesuai');
+  updateSummary(data);render();
+  $('liveStatus').textContent='Terhubung · '+pairs.size+' pair IDR · diperbarui '+new Date().toLocaleTimeString('id-ID');
+ }catch(e){
+  $('liveStatus').textContent='Gagal mengambil data Indodax: '+e.message;
+  if(pairs.size===0){$('rows').innerHTML='<tr><td colspan="4" class="empty">Data belum tersedia. Tekan Perbarui data.</td></tr>';}
+ }
+}
+function startPolling(){
+ clearInterval(pollTimer);
+ pollTimer=setInterval(load,15000);
 }
 function render(){
  const all=[...pairs.values()],q=$('search').value.trim().toUpperCase(),sort=$('sort').value,dir=$('direction').value==='asc'?1:-1;
@@ -42,37 +55,11 @@ function render(){
  $('down').textContent=all.filter(x=>x.change<0).length.toLocaleString('id-ID');
  let list=all.filter(x=>x.symbol.includes(q));const key=sort==='volume'?'volume':sort==='price'?'price':'change';
  list.sort((a,b)=>(a[key]-b[key])*(sort==='losers'?-1:dir));
- $('rows').innerHTML=list.slice(0,250).map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+fmt(x.price)+'</td><td class="'+(x.change>=0?'positive':'negative')+'">'+(x.change>0?'+':'')+x.change.toFixed(2)+'%</td><td>'+compact(x.volume)+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">Belum ada data. Periksa koneksi Binance.</td></tr>';
+ $('rows').innerHTML=list.slice(0,250).map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+fmt(x.price)+'</td><td class="'+(x.change>=0?'positive':'negative')+'">'+(x.change>0?'+':'')+x.change.toFixed(2)+'%</td><td>'+compact(x.volume)+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">Belum ada data. Periksa koneksi Indodax.</td></tr>';
  const top=[...all].sort((a,b)=>b.volume-a.volume).slice(0,15);
- $('volumeStatus').textContent=top.length+' pair · berdasarkan volume quote USDT 24 jam';
+ $('volumeStatus').textContent=top.length+' pair · berdasarkan volume quote IDR 24 jam';
  $('volumeRows').innerHTML=top.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(x.symbol)+'</b></td><td>'+compact(x.volume)+'</td><td class="'+(x.change>=0?'positive':'negative')+'">'+(x.change>0?'+':'')+x.change.toFixed(2)+'%</td></tr>').join('')||'<tr><td colspan="4" class="empty">Menunggu data…</td></tr>';
 }
-function connect(){
- clearTimeout(retryTimer);clearTimeout(watchdog);
- if(socket){socket.onclose=null;socket.close();}
- const url=STREAMS[streamIndex%STREAMS.length];
- try{
-  socket=new WebSocket(url);
-  socket.onopen=()=>{
-   $('liveStatus').textContent='WebSocket tersambung; menunggu ticker…';
-   watchdog=setTimeout(()=>{
-    if(pairs.size===0){$('liveStatus').textContent='Stream belum mengirim data; mencoba endpoint alternatif…';streamIndex++;connect();}
-   },9000);
-  };
-  socket.onmessage=e=>{
-   try{
-    const payload=JSON.parse(e.data),items=Array.isArray(payload)?payload:(payload.data?[payload.data]:[payload]);
-    let changed=false;items.forEach(x=>{if(x&&x.s){updateTicker(x);changed=true;}});
-    if(changed){clearTimeout(watchdog);render();$('liveStatus').textContent='LIVE · ticker diterima '+new Date().toLocaleTimeString('id-ID');}
-   }catch(_){}
-  };
-  socket.onerror=()=>{$('liveStatus').textContent='WebSocket gagal pada endpoint ini…';};
-  socket.onclose=()=>{
-   $('liveStatus').textContent='Koneksi terputus · mencoba ulang…';
-   retryTimer=setTimeout(()=>{streamIndex++;connect();},5000);
-  };
- }catch(e){$('liveStatus').textContent='WebSocket tidak tersedia; mencoba ulang…';retryTimer=setTimeout(()=>{streamIndex++;connect();},5000);}
-}
 $('refresh').onclick=load;$('search').oninput=render;$('sort').onchange=render;$('direction').onchange=render;
-load();connect();
+load();startPolling();
 </script></body></html>
