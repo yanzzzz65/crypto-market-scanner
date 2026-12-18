@@ -12,21 +12,28 @@
 <section class="panel"><div class="head"><h3>Volume Activity Scanner</h3><span class="status" id="volumeStatus">Menunggu data…</span></div><p style="padding:0 16px;color:var(--muted);font-size:13px;line-height:1.5">15 pair USDT dengan volume quote 24 jam terbesar. Ini menunjukkan aktivitas perdagangan, bukan bukti akumulasi atau sinyal transaksi.</p><div class="scroll"><table><thead><tr><th>#</th><th>Pair</th><th>Volume quote 24 jam</th><th>Perubahan 24 jam</th></tr></thead><tbody id="volumeRows"><tr><td colspan="4" class="empty">Menunggu data…</td></tr></tbody></table></div></section>
 <p class="foot">Sumber: Binance public market data. Snapshot awal diambil melalui REST API publik; pembaruan harga dan statistik 24 jam diterima melalui WebSocket. Hanya pair Spot USDT yang ditampilkan. Koneksi dapat gagal jika jaringan atau wilayah memblokir endpoint Binance.</p>
 </main><script>
-const API='https://data-api.binance.vision/api/v3/ticker/24hr';
-let pairs=new Map(),socket=null;
+const APIS=['https://api.binance.com/api/v3/ticker/24hr','https://data-api.binance.vision/api/v3/ticker/24hr'];
+const STREAMS=['wss://stream.binance.com:9443/ws/!ticker@arr','wss://data-stream.binance.vision/ws/!ticker@arr'];
+let pairs=new Map(),socket=null,streamIndex=0,watchdog=null,retryTimer=null;
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:8});
 const compact=n=>Number(n).toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function updateTicker(x){if(!x.s||!x.s.endsWith('USDT'))return;pairs.set(x.s,{symbol:x.s,price:Number(x.c),change:Number(x.P),volume:Number(x.q)});}
 async function load(){
- $('liveStatus').textContent='Mengambil snapshot Binance…';
- try{
-  const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
-  const data=await r.json();if(!Array.isArray(data))throw new Error('Format data tidak sesuai');
-  data.forEach(updateTicker);render();
-  $('liveStatus').textContent='Snapshot diterima · menunggu WebSocket';
- }catch(e){$('liveStatus').textContent='REST gagal: '+e.message+' · mencoba WebSocket';render();}
+ $('liveStatus').textContent='Mengambil data publik Binance…';
+ let lastError='';
+ for(const url of APIS){
+  try{
+   const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
+   const data=await r.json();if(!Array.isArray(data))throw new Error('Format data tidak sesuai');
+   data.forEach(updateTicker);render();
+   $('liveStatus').textContent='Snapshot REST berhasil · '+pairs.size+' pair USDT';
+   return;
+  }catch(e){lastError=e.message;}
+ }
+ $('liveStatus').textContent='REST tidak dapat diakses ('+lastError+'). Mencoba WebSocket…';
+ render();
 }
 function render(){
  const all=[...pairs.values()],q=$('search').value.trim().toUpperCase(),sort=$('sort').value,dir=$('direction').value==='asc'?1:-1;
@@ -41,14 +48,30 @@ function render(){
  $('volumeRows').innerHTML=top.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(x.symbol)+'</b></td><td>'+compact(x.volume)+'</td><td class="'+(x.change>=0?'positive':'negative')+'">'+(x.change>0?'+':'')+x.change.toFixed(2)+'%</td></tr>').join('')||'<tr><td colspan="4" class="empty">Menunggu data…</td></tr>';
 }
 function connect(){
- if(socket)socket.close();
+ clearTimeout(retryTimer);clearTimeout(watchdog);
+ if(socket){socket.onclose=null;socket.close();}
+ const url=STREAMS[streamIndex%STREAMS.length];
  try{
-  socket=new WebSocket('wss://data-stream.binance.vision/ws/!ticker@arr');
-  socket.onopen=()=>$('liveStatus').textContent='LIVE · Binance WebSocket terhubung';
-  socket.onmessage=e=>{try{JSON.parse(e.data).forEach(updateTicker);render();$('liveStatus').textContent='LIVE · update '+new Date().toLocaleTimeString('id-ID');}catch(_){}};
-  socket.onerror=()=>$('liveStatus').textContent='WebSocket gagal · cek jaringan';
-  socket.onclose=()=>{$('liveStatus').textContent='Terputus · mencoba ulang 5 detik';setTimeout(connect,5000);};
- }catch(e){$('liveStatus').textContent='WebSocket tidak tersedia';}
+  socket=new WebSocket(url);
+  socket.onopen=()=>{
+   $('liveStatus').textContent='WebSocket tersambung; menunggu ticker…';
+   watchdog=setTimeout(()=>{
+    if(pairs.size===0){$('liveStatus').textContent='Stream belum mengirim data; mencoba endpoint alternatif…';streamIndex++;connect();}
+   },9000);
+  };
+  socket.onmessage=e=>{
+   try{
+    const payload=JSON.parse(e.data),items=Array.isArray(payload)?payload:(payload.data?[payload.data]:[payload]);
+    let changed=false;items.forEach(x=>{if(x&&x.s){updateTicker(x);changed=true;}});
+    if(changed){clearTimeout(watchdog);render();$('liveStatus').textContent='LIVE · ticker diterima '+new Date().toLocaleTimeString('id-ID');}
+   }catch(_){}
+  };
+  socket.onerror=()=>{$('liveStatus').textContent='WebSocket gagal pada endpoint ini…';};
+  socket.onclose=()=>{
+   $('liveStatus').textContent='Koneksi terputus · mencoba ulang…';
+   retryTimer=setTimeout(()=>{streamIndex++;connect();},5000);
+  };
+ }catch(e){$('liveStatus').textContent='WebSocket tidak tersedia; mencoba ulang…';retryTimer=setTimeout(()=>{streamIndex++;connect();},5000);}
 }
 $('refresh').onclick=load;$('search').oninput=render;$('sort').onchange=render;$('direction').onchange=render;
 load();connect();
