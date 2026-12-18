@@ -12,36 +12,47 @@
 <section class="panel"><div class="head"><h3>Volume Activity Scanner</h3><span class="status" id="volumeStatus">Menunggu data…</span></div><p style="padding:0 16px;color:var(--muted);font-size:13px;line-height:1.5">15 pair IDR dengan volume quote 24 jam terbesar. Ini menunjukkan aktivitas perdagangan, bukan bukti akumulasi atau sinyal transaksi.</p><div class="scroll"><table><thead><tr><th>#</th><th>Pair</th><th>Volume quote 24 jam</th><th>Perubahan 24 jam</th></tr></thead><tbody id="volumeRows"><tr><td colspan="4" class="empty">Menunggu data…</td></tr></tbody></table></div></section>
 <p class="foot">Sumber: Indodax Public API. Data harga, perubahan 24 jam, dan volume diperbarui berkala setiap 15 detik melalui REST API publik. Ini bukan streaming tick-per-tick.</p>
 </main><script>
-const API='https://indodax.com/api/summaries';
+const APIS=['https://api.indodax.com/api/v2/ticker/24hr','https://indodax.com/api/summaries'];
 let pairs=new Map(),pollTimer=null;
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:8});
 const compact=n=>Number(n).toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function updateSummary(data){
- const tickers=data.tickers||{},prices=data.prices_24h||{};
+function updateMarket(data){
  pairs.clear();
- for(const [id,t] of Object.entries(tickers)){
-  const symbol=id.replace('_','').toUpperCase();
-  if(!symbol.endsWith('IDR'))continue;
-  const old=Number(prices[id.replace('_','')]);
-  const last=Number(t.last),change=old>0?((last-old)/old)*100:0;
-  pairs.set(symbol,{symbol,price:last,change,volume:Number(t.vol_idr||0),high:Number(t.high||0),low:Number(t.low||0),buy:Number(t.buy||0),sell:Number(t.sell||0)});
+ if(Array.isArray(data)){
+  for(const t of data){
+   const symbol=String(t.symbol||'').toUpperCase();
+   if(!symbol.endsWith('IDR'))continue;
+   pairs.set(symbol,{symbol,price:Number(t.lastPrice||0),change:Number(t.priceChangePercent||0),volume:Number(t.quoteVolume||0)});
+  }
+ }else if(data&&data.tickers){
+  const prices=data.prices_24h||{};
+  for(const [id,t] of Object.entries(data.tickers)){
+   const symbol=id.replace('_','').toUpperCase();
+   if(!symbol.endsWith('IDR'))continue;
+   const old=Number(prices[id.replace('_','')]);
+   const last=Number(t.last),change=old>0?((last-old)/old)*100:0;
+   pairs.set(symbol,{symbol,price:last,change,volume:Number(t.vol_idr||0)});
+  }
  }
+ if(pairs.size===0)throw new Error('API merespons, tetapi tidak ada pair IDR yang terbaca');
 }
 async function load(){
  $('liveStatus').textContent='Mengambil data publik Indodax…';
- try{
-  const r=await fetch(API+'?t='+Date.now(),{cache:'no-store'});
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  const data=await r.json();
-  if(!data.tickers || !data.prices_24h)throw new Error('Format data tidak sesuai');
-  updateSummary(data);render();
-  $('liveStatus').textContent='Terhubung · '+pairs.size+' pair IDR · diperbarui '+new Date().toLocaleTimeString('id-ID');
- }catch(e){
-  $('liveStatus').textContent='Gagal mengambil data Indodax: '+e.message;
-  if(pairs.size===0){$('rows').innerHTML='<tr><td colspan="4" class="empty">Data belum tersedia. Tekan Perbarui data.</td></tr>';}
+ let lastError='Tidak ada data';
+ for(const url of APIS){
+  try{
+   const r=await fetch(url+'?t='+Date.now(),{cache:'no-store'});
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   const data=await r.json();
+   updateMarket(data);render();
+   $('liveStatus').textContent='Terhubung · '+pairs.size+' pair IDR · diperbarui '+new Date().toLocaleTimeString('id-ID');
+   return;
+  }catch(e){lastError=e.message;}
  }
+ $('liveStatus').textContent='Gagal memuat data Indodax: '+lastError;
+ if(pairs.size===0)$('rows').innerHTML='<tr><td colspan="4" class="empty">Data belum tersedia. Coba muat ulang.</td></tr>';
 }
 function startPolling(){
  clearInterval(pollTimer);
