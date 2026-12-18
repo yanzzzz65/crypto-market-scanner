@@ -1,165 +1,55 @@
 <!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1220">
-<title>Crypto Market Scanner</title>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><title>Binance Crypto Scanner</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#26364d;--muted:#91a3ba;--text:#edf4ff;--accent:#62a8ff;--green:#35c995;--red:#ff7185}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1c3454 0,transparent 45%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-.wrap{max-width:1120px;margin:auto;padding:26px 18px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#4d9cff,#7b6cff);display:grid;place-items:center;font-weight:900;font-size:20px}.eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:1.8px}.brand h1{font-size:22px;margin:2px 0}.muted{color:var(--muted)}button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:#1b2a40;color:var(--text);border-radius:10px;padding:10px 14px}button.primary{background:var(--accent);border-color:var(--accent);color:#061426;font-weight:800}button:disabled{opacity:.5;cursor:wait}
-.hero{margin:28px 0 18px}.hero h2{font-size:clamp(25px,5vw,38px);margin:0 0 8px}.hero p{margin:0;color:var(--muted);max-width:660px;line-height:1.6}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}.stat,.toolbar,.tablebox{background:rgba(18,29,46,.92);border:1px solid var(--line);border-radius:15px}.stat{padding:16px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:22px;margin-top:5px}
-.toolbar{padding:14px;display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.search{flex:1;min-width:180px;background:#0c1626;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 13px}.toolbar select{background:#0c1626;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px;min-width:145px}
-.tablebox{overflow:hidden}.tablehead{padding:15px 17px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:10px}.tablehead h3{margin:0;font-size:16px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:right;padding:14px 16px;border-bottom:1px solid #1f2d40;white-space:nowrap}th{color:var(--muted);font-size:12px;font-weight:700}th:first-child,td:first-child{text-align:left}.coin{display:flex;align-items:center;gap:10px}.rank{color:var(--muted);width:25px}.coinname{font-weight:750}.symbol{font-size:12px;color:var(--muted);margin-top:2px}.positive{color:var(--green)}.negative{color:var(--red)}.empty{text-align:center;padding:35px;color:var(--muted)}.foot{font-size:12px;color:var(--muted);line-height:1.6;margin-top:16px}.status{font-size:12px;color:var(--muted)}@media(max-width:600px){.wrap{padding:20px 12px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:18px}.hero{margin-top:23px}.brand h1{font-size:19px}}
-</style>
-</head>
-<body>
-<div class="wrap">
-<header class="top">
- <div class="brand"><div class="logo">C</div><div><div class="eyebrow">MARKET DATA DASHBOARD</div><h1>Crypto Market Scanner</h1></div></div>
- <button class="primary" id="refresh">↻ Perbarui data</button>
-</header>
-<section class="hero"><h2>Pantau pasar crypto dalam satu layar.</h2><p>Cari aset, bandingkan perubahan harga 24 jam, dan urutkan berdasarkan volume atau kapitalisasi pasar.</p></section>
-<section class="stats">
- <div class="stat"><small>Aset dimuat</small><strong id="count">—</strong></div>
- <div class="stat"><small>Naik 24 jam</small><strong id="up">—</strong></div>
- <div class="stat"><small>Turun 24 jam</small><strong id="down">—</strong></div>
-</section>
-<section class="toolbar">
- <input class="search" id="search" placeholder="Cari nama atau simbol crypto…" autocomplete="off">
- <select id="sort"><option value="market_cap">Kapitalisasi terbesar</option><option value="volume">Volume terbesar</option><option value="change">Kenaikan 24 jam</option><option value="losers">Penurunan 24 jam</option></select>
- <select id="direction"><option value="desc">Terbesar → terkecil</option><option value="asc">Terkecil → terbesar</option></select>
-</section>
-<section class="tablebox" style="margin-bottom:16px">
- <div class="tablehead"><h3>Live Exchange Monitor</h3><span class="status" id="exchangeStatus">Menghubungkan sumber data…</span></div>
- <div style="padding:14px 17px 4px;color:var(--muted);font-size:13px;line-height:1.5">Harga dan aktivitas pasar Binance Spot diperbarui melalui WebSocket.</div>
- <div class="tablehead"><h3>Binance Spot · Live</h3><span class="status" id="binanceStatus">Menghubungkan…</span></div>
- <div class="scroll"><table><thead><tr><th>Pair</th><th>Harga</th><th>Perubahan 24 jam</th><th>Volume quote 24 jam</th></tr></thead><tbody id="binanceRows"><tr><td colspan="4" class="empty">Menunggu data Binance…</td></tr></tbody></table></div>
-
-</section>
-<section class="tablebox" style="margin-bottom:16px">
- <div class="tablehead"><h3>Volume Activity Scanner</h3><span class="status" id="volumeStatus">Menunggu data…</span></div>
- <p style="padding:0 17px;color:var(--muted);font-size:13px;line-height:1.5">Peringkat aset berdasarkan rasio volume perdagangan 24 jam terhadap kapitalisasi pasar. Ini membantu menemukan aktivitas relatif tinggi, tetapi bukan bukti lonjakan volume dibanding jam sebelumnya.</p>
- <div class="scroll"><table><thead><tr><th>Aset</th><th>Volume 24 jam</th><th>Kapitalisasi</th><th>Rasio volume</th><th>Perubahan 24 jam</th></tr></thead><tbody id="volumeRows"><tr><td colspan="5" class="empty">Memuat scanner…</td></tr></tbody></table></div>
-</section>
-<section class="tablebox">
- <div class="tablehead"><h3>Daftar aset</h3><span class="status" id="status">Menunggu data…</span></div>
- <div class="scroll"><table><thead><tr><th>Aset</th><th>Harga (USD)</th><th>24 jam</th><th>Volume 24 jam</th><th>Kapitalisasi pasar</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">Memuat data pasar…</td></tr></tbody></table></div>
-</section>
-<p class="foot">Sumber data: CoinPaprika dan Binance Spot WebSocket. Data agregat dapat tertunda dan cakupan mengikuti katalog penyedia, bukan seluruh token di semua blockchain. Rasio volume dihitung dari volume 24 jam dibagi kapitalisasi pasar; status tinggi bukan lonjakan volume historis atau sinyal transaksi. Dashboard ini untuk pemantauan informasi. Jika data tidak muncul, coba perbarui beberapa saat lagi.</p>
-</div>
-<script>
-const API='https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=1000';
-let assets=[];\nlet binanceMap=new Map();\nlet binanceSocket=null;\nlet indodaxTimer=null;
+:root{color-scheme:dark;--bg:#0b1220;--panel:#142135;--line:#26364d;--muted:#9aabc0;--text:#edf4ff;--blue:#62a8ff;--green:#35c995;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1c3454,transparent 45%),var(--bg);color:var(--text);font:15px system-ui,sans-serif}.wrap{max-width:1100px;margin:auto;padding:22px 14px 45px}.top,.brand,.stats,.toolbar,.head{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.brand{justify-content:flex-start}.logo{background:linear-gradient(135deg,#4d9cff,#7b6cff);border-radius:13px;width:42px;height:42px;display:grid;place-items:center;font-size:21px;font-weight:900}.eyebrow{font-size:11px;letter-spacing:1.8px;color:var(--blue);font-weight:800}.brand h1{font-size:21px;margin:2px 0}button,input,select{font:inherit}button{border:1px solid var(--line);border-radius:10px;padding:11px 15px;background:#1b2a40;color:var(--text)}button.primary{background:var(--blue);color:#071426;font-weight:800}.hero{margin:28px 0 20px}.hero h2{font-size:clamp(26px,5vw,38px);margin:0 0 8px}.muted,.status{color:var(--muted)}.hero p{line-height:1.6;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0}.stat,.panel,.toolbar{background:rgba(20,33,53,.94);border:1px solid var(--line);border-radius:15px}.stat{padding:14px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:21px;margin-top:4px}.toolbar{padding:13px;margin-bottom:14px;display:flex}.search{flex:1;min-width:180px}input,select{background:#0c1626;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px}.panel{overflow:hidden;margin-bottom:15px}.head{padding:15px 17px;border-bottom:1px solid var(--line)}.head h3{margin:0;font-size:16px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{padding:13px 15px;text-align:right;border-bottom:1px solid #203047;white-space:nowrap}th{font-size:12px;color:var(--muted)}th:first-child,td:first-child{text-align:left}.positive{color:var(--green)}.negative{color:var(--red)}.empty{text-align:center;color:var(--muted);padding:28px}.foot{font-size:12px;color:var(--muted);line-height:1.6}@media(max-width:560px){.wrap{padding:18px 12px}.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:18px}.brand h1{font-size:18px}}
+</style></head><body><main class="wrap">
+<header class="top"><div class="brand"><div class="logo">B</div><div><div class="eyebrow">BINANCE MARKET DATA</div><h1>Crypto Market Scanner</h1></div></div><button class="primary" id="refresh">↻ Perbarui data</button></header>
+<section class="hero"><h2>Pantau pasar Binance dalam satu layar.</h2><p>Harga live, perubahan 24 jam, volume perdagangan, dan daftar pair USDT dari Binance Spot.</p></section>
+<section class="stats"><div class="stat"><small>Pair USDT dimuat</small><strong id="count">—</strong></div><div class="stat"><small>Naik 24 jam</small><strong id="up">—</strong></div><div class="stat"><small>Turun 24 jam</small><strong id="down">—</strong></div></section>
+<section class="toolbar"><input class="search" id="search" placeholder="Cari pair, misalnya BTCUSDT…"><select id="sort"><option value="volume">Volume terbesar</option><option value="change">Kenaikan 24 jam</option><option value="losers">Penurunan 24 jam</option><option value="price">Harga terbesar</option></select><select id="direction"><option value="desc">Terbesar → terkecil</option><option value="asc">Terkecil → terbesar</option></select></section>
+<section class="panel"><div class="head"><h3>Binance Spot · Live</h3><span class="status" id="liveStatus">Menghubungkan…</span></div><div class="scroll"><table><thead><tr><th>Pair</th><th>Harga USDT</th><th>Perubahan 24 jam</th><th>Volume quote 24 jam</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">Mengambil data Binance…</td></tr></tbody></table></div></section>
+<section class="panel"><div class="head"><h3>Volume Activity Scanner</h3><span class="status" id="volumeStatus">Menunggu data…</span></div><p style="padding:0 16px;color:var(--muted);font-size:13px;line-height:1.5">15 pair USDT dengan volume quote 24 jam terbesar. Ini menunjukkan aktivitas perdagangan, bukan bukti akumulasi atau sinyal transaksi.</p><div class="scroll"><table><thead><tr><th>#</th><th>Pair</th><th>Volume quote 24 jam</th><th>Perubahan 24 jam</th></tr></thead><tbody id="volumeRows"><tr><td colspan="4" class="empty">Menunggu data…</td></tr></tbody></table></div></section>
+<p class="foot">Sumber: Binance public market data. Snapshot awal diambil melalui REST API publik; pembaruan harga dan statistik 24 jam diterima melalui WebSocket. Hanya pair Spot USDT yang ditampilkan. Koneksi dapat gagal jika jaringan atau wilayah memblokir endpoint Binance.</p>
+</main><script>
+const API='https://data-api.binance.vision/api/v3/ticker/24hr';
+let pairs=new Map(),socket=null;
 const $=id=>document.getElementById(id);
-const money=n=>{if(n==null||!Number.isFinite(Number(n)))return '—';n=Number(n);if(n>=1)return '$'+n.toLocaleString('en-US',{maximumFractionDigits:2});return '$'+n.toPrecision(5)};
-const compact=n=>n==null?'—':'$'+Number(n).toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2});
+const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:8});
+const compact=n=>Number(n).toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function updateTicker(x){if(!x.s||!x.s.endsWith('USDT'))return;pairs.set(x.s,{symbol:x.s,price:Number(x.c),change:Number(x.P),volume:Number(x.q)});}
 async function load(){
- const b=$('refresh');b.disabled=true;$('status').textContent='Mengambil data…';
+ $('liveStatus').textContent='Mengambil snapshot Binance…';
  try{
-  const res=await fetch(API,{cache:'no-store'});if(!res.ok)throw new Error('Server data merespons '+res.status);
-  const data=await res.json();if(!Array.isArray(data))throw new Error('Format data tidak sesuai');
-  assets=data.map(x=>({id:x.id,name:x.name||'Unknown',symbol:(x.symbol||'').toUpperCase(),price:x.quotes?.USD?.price,change:x.quotes?.USD?.percent_change_24h,volume:x.quotes?.USD?.volume_24h,cap:x.quotes?.USD?.market_cap})).filter(x=>x.symbol);
-  $('count').textContent=assets.length.toLocaleString('id-ID');
-  $('up').textContent=assets.filter(x=>Number(x.change)>0).length.toLocaleString('id-ID');
-  $('down').textContent=assets.filter(x=>Number(x.change)<0).length.toLocaleString('id-ID');
-  $('status').textContent='Diperbarui '+new Date().toLocaleTimeString('id-ID');
-  render();renderVolume();
- }catch(e){$('status').textContent='Gagal memuat data';$('rows').innerHTML='<tr><td colspan="5" class="empty">'+e.message+'. Periksa koneksi lalu coba lagi.</td></tr>'}
- finally{b.disabled=false}
-}
-function renderExchangeRows(target,items,kind){
- const body=$(target);
- if(!items.length){body.innerHTML='<tr><td colspan="4" class="empty">Belum ada data yang tersedia.</td></tr>';return;}
- body.innerHTML=items.slice(0,15).map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.price)+'</td><td class="'+(x.change>=0?'positive':'negative')+'">'+(x.change>0?'+':'')+Number(x.change).toFixed(2)+'%</td><td>'+esc(x.volume)+'</td></tr>').join('');
-}
-function startBinance(){
- try{
-  if(binanceSocket)binanceSocket.close();
-  binanceSocket=new WebSocket('wss://stream.binance.com:9443/ws/!ticker@arr');
-  binanceSocket.onopen=()=>{$('binanceStatus').textContent='Terhubung · WebSocket';$('exchangeStatus').textContent='Binance live · WebSocket';};
-  binanceSocket.onmessage=e=>{
-   const data=JSON.parse(e.data);
-   data.forEach(x=>{if(x.s&&x.s.endsWith('USDT'))binanceMap.set(x.s,{symbol:x.s,price:'
- const q=$('search').value.trim().toLowerCase(),s=$('sort').value,dir=$('direction').value==='asc'?1:-1;
- let list=assets.filter(x=>x.name.toLowerCase().includes(q)||x.symbol.toLowerCase().includes(q));
- const key=s==='volume'?'volume':s==='change'||s==='losers'?'change':'cap';
- list.sort((a,b)=>{let av=Number(a[key])||0,bv=Number(b[key])||0;return (av-bv)*(s==='losers'?-1:dir)});
- const shown=list.slice(0,250);
- $('rows').innerHTML=shown.length?shown.map((x,i)=>'<tr><td><div class="coin"><span class="rank">'+(i+1)+'</span><div><div class="coinname">'+esc(x.name)+'</div><div class="symbol">'+esc(x.symbol)+'</div></div></div></td><td>'+money(x.price)+'</td><td class="'+(x.change>=0?'positive':'negative')+'">'+(x.change==null?'—':(x.change>0?'+':'')+Number(x.change).toFixed(2)+'%')+'</td><td>'+compact(x.volume)+'</td><td>'+compact(x.cap)+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">Aset tidak ditemukan.</td></tr>';
- $('status').textContent=shown.length+' aset ditampilkan'+(list.length>250?' dari '+list.length+' hasil':'');
-}
-function renderVolume(){
- const active=assets.filter(x=>Number(x.cap)>0&&Number(x.volume)>=0)
-  .map(x=>({...x,ratio:Number(x.volume)/Number(x.cap)*100}))
-  .sort((a,b)=>b.ratio-a.ratio).slice(0,15);
- $('volumeStatus').textContent=active.length+' aset dengan data rasio';
- $('volumeRows').innerHTML=active.length?active.map((x,i)=>{
-  const level=x.ratio>=25?'Sangat tinggi':x.ratio>=10?'Tinggi':'Normal';
-  const cls=x.ratio>=25?'negative':x.ratio>=10?'positive':'';
-  return '<tr><td><div class="coin"><span class="rank">'+(i+1)+'</span><div><div class="coinname">'+esc(x.name)+'</div><div class="symbol">'+esc(x.symbol)+'</div></div></div></td><td>'+compact(x.volume)+'</td><td>'+compact(x.cap)+'</td><td class="'+cls+'">'+x.ratio.toFixed(2)+'% · '+level+'</td><td class="'+(x.change>=0?'positive':'negative')+'">'+(x.change==null?'—':(x.change>0?'+':'')+Number(x.change).toFixed(2)+'%')+'</td></tr>'
- }).join(''):'<tr><td colspan="5" class="empty">Data rasio belum tersedia.</td></tr>';
-}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('refresh').addEventListener('click',load);$('search').addEventListener('input',render);$('sort').addEventListener('change',render);$('direction').addEventListener('change',render);
-load();
-</script>
-</body></html>+Number(x.c).toLocaleString('en-US',{maximumFractionDigits:8}),change:Number(x.P),volume:'
- const q=$('search').value.trim().toLowerCase(),s=$('sort').value,dir=$('direction').value==='asc'?1:-1;
- let list=assets.filter(x=>x.name.toLowerCase().includes(q)||x.symbol.toLowerCase().includes(q));
- const key=s==='volume'?'volume':s==='change'||s==='losers'?'change':'cap';
- list.sort((a,b)=>{let av=Number(a[key])||0,bv=Number(b[key])||0;return (av-bv)*(s==='losers'?-1:dir)});
- const shown=list.slice(0,250);
- $('rows').innerHTML=shown.length?shown.map((x,i)=>'<tr><td><div class="coin"><span class="rank">'+(i+1)+'</span><div><div class="coinname">'+esc(x.name)+'</div><div class="symbol">'+esc(x.symbol)+'</div></div></div></td><td>'+money(x.price)+'</td><td class="'+(x.change>=0?'positive':'negative')+'">'+(x.change==null?'—':(x.change>0?'+':'')+Number(x.change).toFixed(2)+'%')+'</td><td>'+compact(x.volume)+'</td><td>'+compact(x.cap)+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">Aset tidak ditemukan.</td></tr>';
- $('status').textContent=shown.length+' aset ditampilkan'+(list.length>250?' dari '+list.length+' hasil':'');
-}
-function renderVolume(){
- const active=assets.filter(x=>Number(x.cap)>0&&Number(x.volume)>=0)
-  .map(x=>({...x,ratio:Number(x.volume)/Number(x.cap)*100}))
-  .sort((a,b)=>b.ratio-a.ratio).slice(0,15);
- $('volumeStatus').textContent=active.length+' aset dengan data rasio';
- $('volumeRows').innerHTML=active.length?active.map((x,i)=>{
-  const level=x.ratio>=25?'Sangat tinggi':x.ratio>=10?'Tinggi':'Normal';
-  const cls=x.ratio>=25?'negative':x.ratio>=10?'positive':'';
-  return '<tr><td><div class="coin"><span class="rank">'+(i+1)+'</span><div><div class="coinname">'+esc(x.name)+'</div><div class="symbol">'+esc(x.symbol)+'</div></div></div></td><td>'+compact(x.volume)+'</td><td>'+compact(x.cap)+'</td><td class="'+cls+'">'+x.ratio.toFixed(2)+'% · '+level+'</td><td class="'+(x.change>=0?'positive':'negative')+'">'+(x.change==null?'—':(x.change>0?'+':'')+Number(x.change).toFixed(2)+'%')+'</td></tr>'
- }).join(''):'<tr><td colspan="5" class="empty">Data rasio belum tersedia.</td></tr>';
-}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('refresh').addEventListener('click',load);$('search').addEventListener('input',render);$('sort').addEventListener('change',render);$('direction').addEventListener('change',render);
-load();
-</script>
-</body></html>+Number(x.q).toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2}),quoteVolume:Number(x.q)});});
-   const top=[...binanceMap.values()].sort((a,b)=>b.quoteVolume-a.quoteVolume).slice(0,15);
-   renderExchangeRows('binanceRows',top,'binance');
-  };
-  binanceSocket.onerror=()=>{$('binanceStatus').textContent='Koneksi bermasalah';};
-  binanceSocket.onclose=()=>{$('binanceStatus').textContent='Terputus · mencoba ulang dalam 5 detik';setTimeout(startBinance,5000);};
- }catch(e){$('binanceStatus').textContent='WebSocket tidak tersedia';}
+  const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
+  const data=await r.json();if(!Array.isArray(data))throw new Error('Format data tidak sesuai');
+  data.forEach(updateTicker);render();
+  $('liveStatus').textContent='Snapshot diterima · menunggu WebSocket';
+ }catch(e){$('liveStatus').textContent='REST gagal: '+e.message+' · mencoba WebSocket';render();}
 }
 function render(){
- const q=$('search').value.trim().toLowerCase(),s=$('sort').value,dir=$('direction').value==='asc'?1:-1;
- let list=assets.filter(x=>x.name.toLowerCase().includes(q)||x.symbol.toLowerCase().includes(q));
- const key=s==='volume'?'volume':s==='change'||s==='losers'?'change':'cap';
- list.sort((a,b)=>{let av=Number(a[key])||0,bv=Number(b[key])||0;return (av-bv)*(s==='losers'?-1:dir)});
- const shown=list.slice(0,250);
- $('rows').innerHTML=shown.length?shown.map((x,i)=>'<tr><td><div class="coin"><span class="rank">'+(i+1)+'</span><div><div class="coinname">'+esc(x.name)+'</div><div class="symbol">'+esc(x.symbol)+'</div></div></div></td><td>'+money(x.price)+'</td><td class="'+(x.change>=0?'positive':'negative')+'">'+(x.change==null?'—':(x.change>0?'+':'')+Number(x.change).toFixed(2)+'%')+'</td><td>'+compact(x.volume)+'</td><td>'+compact(x.cap)+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">Aset tidak ditemukan.</td></tr>';
- $('status').textContent=shown.length+' aset ditampilkan'+(list.length>250?' dari '+list.length+' hasil':'');
+ const all=[...pairs.values()],q=$('search').value.trim().toUpperCase(),sort=$('sort').value,dir=$('direction').value==='asc'?1:-1;
+ $('count').textContent=all.length.toLocaleString('id-ID');
+ $('up').textContent=all.filter(x=>x.change>0).length.toLocaleString('id-ID');
+ $('down').textContent=all.filter(x=>x.change<0).length.toLocaleString('id-ID');
+ let list=all.filter(x=>x.symbol.includes(q));const key=sort==='volume'?'volume':sort==='price'?'price':'change';
+ list.sort((a,b)=>(a[key]-b[key])*(sort==='losers'?-1:dir));
+ $('rows').innerHTML=list.slice(0,250).map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+fmt(x.price)+'</td><td class="'+(x.change>=0?'positive':'negative')+'">'+(x.change>0?'+':'')+x.change.toFixed(2)+'%</td><td>'+compact(x.volume)+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">Belum ada data. Periksa koneksi Binance.</td></tr>';
+ const top=[...all].sort((a,b)=>b.volume-a.volume).slice(0,15);
+ $('volumeStatus').textContent=top.length+' pair · berdasarkan volume quote USDT 24 jam';
+ $('volumeRows').innerHTML=top.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(x.symbol)+'</b></td><td>'+compact(x.volume)+'</td><td class="'+(x.change>=0?'positive':'negative')+'">'+(x.change>0?'+':'')+x.change.toFixed(2)+'%</td></tr>').join('')||'<tr><td colspan="4" class="empty">Menunggu data…</td></tr>';
 }
-function renderVolume(){
- const active=assets.filter(x=>Number(x.cap)>0&&Number(x.volume)>=0)
-  .map(x=>({...x,ratio:Number(x.volume)/Number(x.cap)*100}))
-  .sort((a,b)=>b.ratio-a.ratio).slice(0,15);
- $('volumeStatus').textContent=active.length+' aset dengan data rasio';
- $('volumeRows').innerHTML=active.length?active.map((x,i)=>{
-  const level=x.ratio>=25?'Sangat tinggi':x.ratio>=10?'Tinggi':'Normal';
-  const cls=x.ratio>=25?'negative':x.ratio>=10?'positive':'';
-  return '<tr><td><div class="coin"><span class="rank">'+(i+1)+'</span><div><div class="coinname">'+esc(x.name)+'</div><div class="symbol">'+esc(x.symbol)+'</div></div></div></td><td>'+compact(x.volume)+'</td><td>'+compact(x.cap)+'</td><td class="'+cls+'">'+x.ratio.toFixed(2)+'% · '+level+'</td><td class="'+(x.change>=0?'positive':'negative')+'">'+(x.change==null?'—':(x.change>0?'+':'')+Number(x.change).toFixed(2)+'%')+'</td></tr>'
- }).join(''):'<tr><td colspan="5" class="empty">Data rasio belum tersedia.</td></tr>';
+function connect(){
+ if(socket)socket.close();
+ try{
+  socket=new WebSocket('wss://data-stream.binance.vision/ws/!ticker@arr');
+  socket.onopen=()=>$('liveStatus').textContent='LIVE · Binance WebSocket terhubung';
+  socket.onmessage=e=>{try{JSON.parse(e.data).forEach(updateTicker);render();$('liveStatus').textContent='LIVE · update '+new Date().toLocaleTimeString('id-ID');}catch(_){}};
+  socket.onerror=()=>$('liveStatus').textContent='WebSocket gagal · cek jaringan';
+  socket.onclose=()=>{$('liveStatus').textContent='Terputus · mencoba ulang 5 detik';setTimeout(connect,5000);};
+ }catch(e){$('liveStatus').textContent='WebSocket tidak tersedia';}
 }
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('refresh').addEventListener('click',load);$('search').addEventListener('input',render);$('sort').addEventListener('change',render);$('direction').addEventListener('change',render);
-load();
-</script>
-</body></html>
+$('refresh').onclick=load;$('search').oninput=render;$('sort').onchange=render;$('direction').onchange=render;
+load();connect();
+</script></body></html>
