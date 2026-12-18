@@ -32,11 +32,16 @@
  <select id="sort"><option value="market_cap">Kapitalisasi terbesar</option><option value="volume">Volume terbesar</option><option value="change">Kenaikan 24 jam</option><option value="losers">Penurunan 24 jam</option></select>
  <select id="direction"><option value="desc">Terbesar → terkecil</option><option value="asc">Terkecil → terbesar</option></select>
 </section>
+<section class="tablebox" style="margin-bottom:16px">
+ <div class="tablehead"><h3>Volume Activity Scanner</h3><span class="status" id="volumeStatus">Menunggu data…</span></div>
+ <p style="padding:0 17px;color:var(--muted);font-size:13px;line-height:1.5">Peringkat aset berdasarkan rasio volume perdagangan 24 jam terhadap kapitalisasi pasar. Ini membantu menemukan aktivitas relatif tinggi, tetapi bukan bukti lonjakan volume dibanding jam sebelumnya.</p>
+ <div class="scroll"><table><thead><tr><th>Aset</th><th>Volume 24 jam</th><th>Kapitalisasi</th><th>Rasio volume</th><th>Perubahan 24 jam</th></tr></thead><tbody id="volumeRows"><tr><td colspan="5" class="empty">Memuat scanner…</td></tr></tbody></table></div>
+</section>
 <section class="tablebox">
  <div class="tablehead"><h3>Daftar aset</h3><span class="status" id="status">Menunggu data…</span></div>
  <div class="scroll"><table><thead><tr><th>Aset</th><th>Harga (USD)</th><th>24 jam</th><th>Volume 24 jam</th><th>Kapitalisasi pasar</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">Memuat data pasar…</td></tr></tbody></table></div>
 </section>
-<p class="foot">Sumber data: CoinPaprika. Data agregat dapat tertunda dan cakupan mengikuti katalog penyedia, bukan seluruh token di semua blockchain. Dashboard ini untuk pemantauan informasi, bukan sinyal transaksi. Jika data tidak muncul, coba perbarui beberapa saat lagi.</p>
+<p class="foot">Sumber data: CoinPaprika. Data agregat dapat tertunda dan cakupan mengikuti katalog penyedia, bukan seluruh token di semua blockchain. Rasio volume dihitung dari volume 24 jam dibagi kapitalisasi pasar; status tinggi bukan lonjakan volume historis atau sinyal transaksi. Dashboard ini untuk pemantauan informasi. Jika data tidak muncul, coba perbarui beberapa saat lagi.</p>
 </div>
 <script>
 const API='https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=1000';
@@ -54,7 +59,7 @@ async function load(){
   $('up').textContent=assets.filter(x=>Number(x.change)>0).length.toLocaleString('id-ID');
   $('down').textContent=assets.filter(x=>Number(x.change)<0).length.toLocaleString('id-ID');
   $('status').textContent='Diperbarui '+new Date().toLocaleTimeString('id-ID');
-  render();
+  render();renderVolume();
  }catch(e){$('status').textContent='Gagal memuat data';$('rows').innerHTML='<tr><td colspan="5" class="empty">'+e.message+'. Periksa koneksi lalu coba lagi.</td></tr>'}
  finally{b.disabled=false}
 }
@@ -66,6 +71,17 @@ function render(){
  const shown=list.slice(0,250);
  $('rows').innerHTML=shown.length?shown.map((x,i)=>'<tr><td><div class="coin"><span class="rank">'+(i+1)+'</span><div><div class="coinname">'+esc(x.name)+'</div><div class="symbol">'+esc(x.symbol)+'</div></div></div></td><td>'+money(x.price)+'</td><td class="'+(x.change>=0?'positive':'negative')+'">'+(x.change==null?'—':(x.change>0?'+':'')+Number(x.change).toFixed(2)+'%')+'</td><td>'+compact(x.volume)+'</td><td>'+compact(x.cap)+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">Aset tidak ditemukan.</td></tr>';
  $('status').textContent=shown.length+' aset ditampilkan'+(list.length>250?' dari '+list.length+' hasil':'');
+}
+function renderVolume(){
+ const active=assets.filter(x=>Number(x.cap)>0&&Number(x.volume)>=0)
+  .map(x=>({...x,ratio:Number(x.volume)/Number(x.cap)*100}))
+  .sort((a,b)=>b.ratio-a.ratio).slice(0,15);
+ $('volumeStatus').textContent=active.length+' aset dengan data rasio';
+ $('volumeRows').innerHTML=active.length?active.map((x,i)=>{
+  const level=x.ratio>=25?'Sangat tinggi':x.ratio>=10?'Tinggi':'Normal';
+  const cls=x.ratio>=25?'negative':x.ratio>=10?'positive':'';
+  return '<tr><td><div class="coin"><span class="rank">'+(i+1)+'</span><div><div class="coinname">'+esc(x.name)+'</div><div class="symbol">'+esc(x.symbol)+'</div></div></div></td><td>'+compact(x.volume)+'</td><td>'+compact(x.cap)+'</td><td class="'+cls+'">'+x.ratio.toFixed(2)+'% · '+level+'</td><td class="'+(x.change>=0?'positive':'negative')+'">'+(x.change==null?'—':(x.change>0?'+':'')+Number(x.change).toFixed(2)+'%')+'</td></tr>'
+ }).join(''):'<tr><td colspan="5" class="empty">Data rasio belum tersedia.</td></tr>';
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('refresh').addEventListener('click',load);$('search').addEventListener('input',render);$('sort').addEventListener('change',render);$('direction').addEventListener('change',render);
