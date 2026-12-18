@@ -12,9 +12,8 @@
 <section class="panel"><div class="head"><h3>Volume Activity Scanner</h3><span class="status" id="volumeStatus">Menunggu data…</span></div><p style="padding:0 16px;color:var(--muted);font-size:13px;line-height:1.5">15 pair IDR dengan volume quote 24 jam terbesar. Ini menunjukkan aktivitas perdagangan, bukan bukti akumulasi atau sinyal transaksi.</p><div class="scroll"><table><thead><tr><th>#</th><th>Pair</th><th>Volume quote 24 jam</th><th>Perubahan 24 jam</th></tr></thead><tbody id="volumeRows"><tr><td colspan="4" class="empty">Menunggu data…</td></tr></tbody></table></div></section>
 <p class="foot">Sumber: Indodax Public API. Data harga, perubahan 24 jam, dan volume diperbarui berkala setiap 15 detik melalui REST API publik. Ini bukan streaming tick-per-tick.</p>
 </main><script>
-const APIS=['https://api.Indodax.com/api/v3/ticker/24hr','https://data-api.Indodax.vision/api/v3/ticker/24hr'];
-const STREAMS=['wss://stream.Indodax.com:9443/ws/!ticker@arr','wss://data-stream.Indodax.vision/ws/!ticker@arr'];
-let pairs=new Map(),socket=null,streamIndex=0,watchdog=null,retryTimer=null;
+const API='https://indodax.com/api/summaries';
+let pairs=new Map(),pollTimer=null;
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:8});
 const compact=n=>Number(n).toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2});
@@ -36,7 +35,7 @@ async function load(){
   const r=await fetch(API+'?t='+Date.now(),{cache:'no-store'});
   if(!r.ok)throw new Error('HTTP '+r.status);
   const data=await r.json();
-  if(!data.tickers)throw new Error('Format data tidak sesuai');
+  if(!data.tickers || !data.prices_24h)throw new Error('Format data tidak sesuai');
   updateSummary(data);render();
   $('liveStatus').textContent='Terhubung · '+pairs.size+' pair IDR · diperbarui '+new Date().toLocaleTimeString('id-ID');
  }catch(e){
