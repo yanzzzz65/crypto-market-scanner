@@ -34,11 +34,10 @@
 </section>
 <section class="tablebox" style="margin-bottom:16px">
  <div class="tablehead"><h3>Live Exchange Monitor</h3><span class="status" id="exchangeStatus">Menghubungkan sumber data…</span></div>
- <div style="padding:14px 17px 4px;color:var(--muted);font-size:13px;line-height:1.5">Binance menerima pembaruan melalui WebSocket. Indodax diperbarui berkala melalui API publik. Pasangan dan volume tiap exchange ditampilkan terpisah.</div>
+ <div style="padding:14px 17px 4px;color:var(--muted);font-size:13px;line-height:1.5">Harga dan aktivitas pasar Binance Spot diperbarui melalui WebSocket.</div>
  <div class="tablehead"><h3>Binance Spot · Live</h3><span class="status" id="binanceStatus">Menghubungkan…</span></div>
  <div class="scroll"><table><thead><tr><th>Pair</th><th>Harga</th><th>Perubahan 24 jam</th><th>Volume quote 24 jam</th></tr></thead><tbody id="binanceRows"><tr><td colspan="4" class="empty">Menunggu data Binance…</td></tr></tbody></table></div>
- <div class="tablehead"><h3>Indodax · IDR/USDT</h3><span class="status" id="indodaxStatus">Mengambil data…</span></div>
- <div class="scroll"><table><thead><tr><th>Pair</th><th>Harga terakhir</th><th>Perubahan 24 jam</th><th>Volume quote 24 jam</th></tr></thead><tbody id="indodaxRows"><tr><td colspan="4" class="empty">Menunggu data Indodax…</td></tr></tbody></table></div>
+
 </section>
 <section class="tablebox" style="margin-bottom:16px">
  <div class="tablehead"><h3>Volume Activity Scanner</h3><span class="status" id="volumeStatus">Menunggu data…</span></div>
@@ -49,7 +48,7 @@
  <div class="tablehead"><h3>Daftar aset</h3><span class="status" id="status">Menunggu data…</span></div>
  <div class="scroll"><table><thead><tr><th>Aset</th><th>Harga (USD)</th><th>24 jam</th><th>Volume 24 jam</th><th>Kapitalisasi pasar</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">Memuat data pasar…</td></tr></tbody></table></div>
 </section>
-<p class="foot">Sumber data: CoinPaprika, Binance Spot WebSocket, dan Indodax public API. Data agregat dapat tertunda dan cakupan mengikuti katalog penyedia, bukan seluruh token di semua blockchain. Rasio volume dihitung dari volume 24 jam dibagi kapitalisasi pasar; status tinggi bukan lonjakan volume historis atau sinyal transaksi. Dashboard ini untuk pemantauan informasi. Jika data tidak muncul, coba perbarui beberapa saat lagi.</p>
+<p class="foot">Sumber data: CoinPaprika dan Binance Spot WebSocket. Data agregat dapat tertunda dan cakupan mengikuti katalog penyedia, bukan seluruh token di semua blockchain. Rasio volume dihitung dari volume 24 jam dibagi kapitalisasi pasar; status tinggi bukan lonjakan volume historis atau sinyal transaksi. Dashboard ini untuk pemantauan informasi. Jika data tidak muncul, coba perbarui beberapa saat lagi.</p>
 </div>
 <script>
 const API='https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=1000';
@@ -80,7 +79,7 @@ function startBinance(){
  try{
   if(binanceSocket)binanceSocket.close();
   binanceSocket=new WebSocket('wss://stream.binance.com:9443/ws/!ticker@arr');
-  binanceSocket.onopen=()=>{$('binanceStatus').textContent='Terhubung · WebSocket';$('exchangeStatus').textContent='Binance live · Indodax berkala';};
+  binanceSocket.onopen=()=>{$('binanceStatus').textContent='Terhubung · WebSocket';$('exchangeStatus').textContent='Binance live · WebSocket';};
   binanceSocket.onmessage=e=>{
    const data=JSON.parse(e.data);
    data.forEach(x=>{if(x.s&&x.s.endsWith('USDT'))binanceMap.set(x.s,{symbol:x.s,price:'
@@ -104,7 +103,7 @@ function renderVolume(){
  }).join(''):'<tr><td colspan="5" class="empty">Data rasio belum tersedia.</td></tr>';
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('refresh').addEventListener('click',()=>{load();loadIndodax();});$('search').addEventListener('input',render);$('sort').addEventListener('change',render);$('direction').addEventListener('change',render);
+$('refresh').addEventListener('click',load);$('search').addEventListener('input',render);$('sort').addEventListener('change',render);$('direction').addEventListener('change',render);
 load();
 </script>
 </body></html>+Number(x.c).toLocaleString('en-US',{maximumFractionDigits:8}),change:Number(x.P),volume:'
@@ -139,19 +138,6 @@ load();
   binanceSocket.onclose=()=>{$('binanceStatus').textContent='Terputus · mencoba ulang dalam 5 detik';setTimeout(startBinance,5000);};
  }catch(e){$('binanceStatus').textContent='WebSocket tidak tersedia';}
 }
-async function loadIndodax(){
- try{
-  const r=await fetch('https://api.indodax.com/api/v2/ticker/24hr',{cache:'no-store'});
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  const raw=await r.json();
-  const data=Array.isArray(raw)?raw:(Array.isArray(raw.data)?raw.data:(raw.data?[raw.data]:[]));
-  const rows=data.map(x=>({symbol:x.symbol||x.market||'—',price:'Rp/quote '+Number(x.lastPrice||x.last||0).toLocaleString('id-ID'),change:Number(x.priceChangePercent||0),volume:Number(x.quoteVolume||0)})).filter(x=>x.symbol!=='—');
-  rows.sort((a,b)=>b.volume-a.volume);
-  renderExchangeRows('indodaxRows',rows,'indodax');
-  $('indodaxStatus').textContent='Diperbarui '+new Date().toLocaleTimeString('id-ID')+' · polling 10 detik';
- }catch(e){$('indodaxStatus').textContent='Data gagal dimuat (API/CORS): '+e.message;}
-}
-function startIndodax(){loadIndodax();if(indodaxTimer)clearInterval(indodaxTimer);indodaxTimer=setInterval(loadIndodax,10000);}
 function render(){
  const q=$('search').value.trim().toLowerCase(),s=$('sort').value,dir=$('direction').value==='asc'?1:-1;
  let list=assets.filter(x=>x.name.toLowerCase().includes(q)||x.symbol.toLowerCase().includes(q));
